@@ -24,6 +24,7 @@ html, body { height: 100%; }
 body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--f-body); }
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #c:active { cursor: grabbing; }
+#c:focus { outline: none; }
 .ui {
   position: fixed; inset: 0; pointer-events: none;
   display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
@@ -57,7 +58,7 @@ kbd { font: 600 12px var(--f-body); padding: 1px 5px; border: 1px solid var(--li
 #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 700 20px var(--f-head); color: var(--amber); background: var(--bg); }
 </style>
 
-<canvas id="c" aria-label="Gripfall game view"></canvas>
+<canvas id="c" tabindex="0" aria-label="Gripfall game view"></canvas>
 <div id="loading">Loading Gripfall…</div>
 <div class="ui">
   <header class="top">
@@ -83,10 +84,10 @@ kbd { font: 600 12px var(--f-body); padding: 1px 5px; border: 1px solid var(--li
     <details class="help panel">
       <summary>Controls</summary>
       <h2>In VR</h2>
-      <p>No sticks. Squeeze grip or trigger when a hand touches a rock, the ground or a ledge, then pull. Grab the ground and pull to run. Alternate hands to climb. Let go mid-swing to launch. Grab a ball, open your hand to throw.</p>
+      <p>No sticks. Walk around your room to move. <b>Run:</b> hold both grips on empty air and pump your arms like a sprinter. <b>Climb:</b> squeeze grip or trigger when a hand touches a rock, ledge or the floor, then pull. Alternate hands. Let go mid-swing to launch. Grab a ball, open your hand to throw.</p>
       <p>Jump: hop for real, or fling both arms up fast with grips open. Turn by turning your body. <kbd>B</kbd>/<kbd>Y</kbd> returns to your checkpoint, <kbd>A</kbd>/<kbd>X</kbd> resets the balls, left stick click restarts the run.</p>
       <h2>On desktop</h2>
-      <p>Drag a rock to pull yourself: drag down to go up. Hold <kbd>Shift</kbd> to grab the ground or a ledge instead. Release to launch. Drag empty space to look. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Space</kbd> jump, <kbd>F</kbd> throws a ball, <kbd>R</kbd> checkpoint.</p>
+      <p>Drag a rock to pull yourself: drag down to go up. Hold <kbd>Shift</kbd> to grab the ground or a ledge instead. Release to launch. Drag empty space to look. Click the game first. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys walk, <kbd>Space</kbd> jump, <kbd>F</kbd> throws a ball, <kbd>R</kbd> checkpoint.</p>
       <h2>Goal</h2>
       <p>Reach the beacon on the summit. Orange rocks crumble after a second. Break all 8 targets for bragging rights.</p>
     </details>
@@ -125,7 +126,7 @@ var rig = new T.Group();
 rig.add(camera);
 scene.add(rig);
 camera.position.set(0, EYE, 0);
-rig.position.set(0, 0, -0.5);
+rig.position.set(0, 0, -4.9);
 
 function resize() {
   if (renderer.xr.isPresenting) return;
@@ -195,7 +196,7 @@ ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
 var ring = new T.Mesh(new T.RingGeometry(0.55, 0.7, 40), new T.MeshBasicMaterial({ color: 0xffb347 }));
-ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.01, -0.5);
+ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.01, -4.9);
 scene.add(ring);
 
 // skyline of distant pillars
@@ -244,11 +245,11 @@ label('SUMMIT 24.5 m', 2.4, 1.2, 9, 26.2, -8.2);
 
 // ball table
 var tableMat = new T.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.7 });
-addBox(1.0, 0.9, 0.6, 1.1, 0.45, 0.2, tableMat);
-label('THROW', 0.9, 0.45, 1.1, 1.5, 0.2);
+addBox(1.0, 0.9, 0.6, 1.1, 0.45, -4.4, tableMat);
+label('THROW', 0.9, 0.45, 1.1, 1.5, -4.4);
 
 // standing surfaces (feet land on these)
-var CP_START = new V3(0, 0, -0.5), CP_PLATEAU = new V3(0, 11, -8.5), CP_SUMMIT = new V3(9, 24.5, -6);
+var CP_START = new V3(0, 0, -4.9), CP_PLATEAU = new V3(0, 11, -8.5), CP_SUMMIT = new V3(9, 24.5, -6);
 floors.push({ minX: -4, maxX: 4, minZ: -11, maxZ: -6, top: 11, cp: CP_PLATEAU, summit: false });
 floors.push({ minX: 7, maxX: 11, minZ: -8, maxZ: -4, top: 24.5, cp: CP_SUMMIT, summit: true });
 var summitFloor = floors[2];
@@ -324,11 +325,11 @@ function addSurface(min, max) {
 addSurface([-500, -1, -500], [500, 0, 500]);
 addSurface([-4, 10.7, -11], [4, 11, -6]);
 addSurface([7, 24.1, -8], [11, 24.5, -4]);
-addSurface([0.6, 0.6, -0.1], [1.6, 0.9, 0.5]);
+addSurface([0.6, 0.6, -4.7], [1.6, 0.9, -4.1]);
 
 /* ---------- targets & balls ---------- */
 var targets = [];
-[[-4, 1.5, -2], [-5, 3, -4], [4, 1.2, -2], [5.2, 2.6, -4], [-2.2, 4.0, -3.6], [2.5, 4.5, -3.8], [0, 6.5, -3], [6, 1.8, 0.5]].forEach(function (p, i) {
+[[-3.5, 1.6, -3.8], [3.5, 2.2, -3.6], [-2, 3.2, -4.2], [2, 4.2, -4.0], [-5.5, 1.5, -5], [5.5, 2.5, -5], [0, 5.5, -4.4], [-6.5, 3, -7]].forEach(function (p, i) {
   var col = i % 2 ? 0xff5fa2 : 0x5eead4;
   var m = new T.Mesh(new T.OctahedronGeometry(0.24), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, flatShading: true }));
   m.position.set(p[0], p[1], p[2]); scene.add(m);
@@ -341,7 +342,7 @@ for (var bi = 0; bi < 4; bi++) {
   var bcol = [0xffb347, 0x5eead4, 0xff5fa2, 0xf6efe6][bi];
   var bm = new T.Mesh(new T.SphereGeometry(0.11, 20, 14), new T.MeshStandardMaterial({ color: bcol, emissive: bcol, emissiveIntensity: 0.25, roughness: 0.4 }));
   scene.add(bm);
-  var home = new V3(0.8 + bi * 0.2, 1.02, 0.2);
+  var home = new V3(0.8 + bi * 0.2, 1.02, -4.4);
   bm.position.copy(home);
   balls.push({ mesh: bm, pos: bm.position, vel: new V3(), r: 0.11, held: -1, home: home });
 }
@@ -374,6 +375,8 @@ var wasClimbing = false;
 var jumpCd = 0, prevHeadY = 0;
 var tmpA = new V3(), tmpB = new V3(), tmpC = new V3();
 var walkIn = { f: 0, r: 0 };
+var dbg = { fake: false, onFrame: null };
+var headW = new V3(), relNow = new V3(), runSpeed = 0;
 
 var toastTimer = 0, wristMsg = '', wristMsgUntil = 0;
 function toast(msg, ms) {
@@ -487,7 +490,7 @@ function releaseBall(h, doThrow) {
   if (doThrow) b.vel.copy(throwVelocity(h));
 }
 
-function nearestHold(p, margin) {
+function nearestHold(p, margin, surf) {
   var best = null, bd = 1e9;
   for (var i = 0; i < holds.length; i++) {
     var h = holds[i];
@@ -497,21 +500,21 @@ function nearestHold(p, margin) {
       if (d < bd) { bd = d; best = h; }
     }
   }
-  if (best) return best;
-  var sd = margin;
+  if (best || !surf) return best;
+  var sd = 0.2;
   for (var j = 0; j < surfaces.length; j++) {
     var dd = surfaces[j].box.distanceToPoint(p);
     if (dd < sd) { sd = dd; best = surfaces[j]; }
   }
   return best;
 }
-function tryGrab(h) {
+function tryGrab(h, edge) {
   var p = h.pos;
   for (var i = 0; i < balls.length; i++) {
     var b = balls[i];
     if (b.held < 0 && p.distanceTo(b.pos) < b.r + 0.12) { b.held = h.i; h.ball = b; haptic(h, 0.4, 30); return; }
   }
-  var hold = nearestHold(p, 0.1);
+  var hold = nearestHold(p, 0.1, edge);
   if (hold) {
     h.hold = hold; h.anchor.copy(p); hold.held = true;
     haptic(h, 0.7, 50);
@@ -574,6 +577,7 @@ function pickRay() {
   return best;
 }
 canvas.addEventListener('pointerdown', function (e) {
+  try { window.focus(); canvas.focus(); } catch (err) {}
   if (renderer.xr.isPresenting) return;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   var r = canvas.getBoundingClientRect();
@@ -677,7 +681,8 @@ function update(dt) {
   state.time += dt;
   var t = state.time;
   rig.updateMatrixWorld(true);
-  var xr = renderer.xr.isPresenting;
+  var xr = renderer.xr.isPresenting || dbg.fake;
+  if (dbg.fake && dbg.onFrame) dbg.onFrame(dt);
   if (!xr) {
     camera.position.set(0, EYE, 0);
     camera.rotation.set(dsk.pitch, dsk.yaw, 0, 'YXZ');
@@ -686,15 +691,23 @@ function update(dt) {
 
   // hands
   var anyNear = false;
+  headPos(headW);
   holds.forEach(function (h) { h.near = false; });
   hands.forEach(function (h) {
-    h.mesh.getWorldPosition(h.pos);
+    if (!dbg.fake) h.mesh.getWorldPosition(h.pos);
     h.hist.push({ t: t, p: h.pos.clone() });
     while (h.hist.length && t - h.hist[0].t > 0.2) h.hist.shift();
-    if (!xr || !h.src || !h.grip.visible) return;
-    var want = h.pressed.grip || h.pressed.trig;
+    var live = dbg.fake || (xr && h.src && h.grip.visible);
+    if (!live) { h.prevWant = false; h.swing = 0; h.relPrev = null; return; }
+    relNow.copy(h.pos).sub(headW);
+    var rs = h.relPrev ? relNow.distanceTo(h.relPrev) / dt : 0;
+    h.relPrev = h.relPrev || new V3(); h.relPrev.copy(relNow);
+    h.swing = (h.swing || 0) * 0.75 + rs * 0.25;
+    var want = !!(h.pressed.grip || h.pressed.trig);
+    var edge = want && !h.prevWant;
+    h.prevWant = want;
     var engaged = h.hold || h.ball;
-    if (want && !engaged) tryGrab(h);
+    if (want && !engaged) tryGrab(h, edge);
     else if (!want && engaged) {
       if (h.ball) releaseBall(h, true);
       if (h.hold) { h.hold.held = false; h.hold = null; }
@@ -746,6 +759,14 @@ function update(dt) {
       if (Math.abs(state.vel.x) < 0.02) state.vel.x = 0;
       if (Math.abs(state.vel.z) < 0.02) state.vel.z = 0;
       rig.position.x += state.vel.x * dt; rig.position.z += state.vel.z * dt;
+      var pump = 0;
+      if (xr) hands.forEach(function (hd) { if ((hd.pressed.grip || hd.pressed.trig) && !hd.hold && !hd.ball) pump += hd.swing || 0; });
+      var runTarget = clamp(pump * 0.7 - 0.9, 0, 4.5);
+      runSpeed += (runTarget - runSpeed) * Math.min(1, 8 * dt);
+      if (runSpeed > 0.05) {
+        camera.getWorldDirection(tmpA); tmpA.y = 0;
+        if (tmpA.lengthSq() > 1e-4) { tmpA.normalize(); rig.position.addScaledVector(tmpA, runSpeed * dt); }
+      }
       if (walkIn.f || walkIn.r) {
         camera.getWorldDirection(tmpA); tmpA.y = 0;
         if (tmpA.lengthSq() < 1e-4) tmpA.set(0, 0, -1);
@@ -783,13 +804,13 @@ function update(dt) {
       if (h0.src && h1.src && !h0.ball && !h1.ball && !h0.pressed.grip && !h1.pressed.grip) {
         var v0 = handVelocity(h0), v1 = handVelocity(h1), ay = (v0.y + v1.y) / 2;
         if (v0.y > 1.4 && v1.y > 1.4 && ay > 2.2) {
-          state.vel.y = clamp(ay * 1.5, 4, 7);
+          state.vel.y = clamp(ay * 1.1, 3.5, 5.5);
           state.vel.x = clamp((v0.x + v1.x) * 0.25, -4, 4);
           state.vel.z = clamp((v0.z + v1.z) * 0.25, -4, 4);
           jumped = true;
         }
       }
-      if (!jumped && hvy > 2.2) { state.vel.y = clamp(hvy * 1.3, 3.5, 6); jumped = true; }
+      if (!jumped && hvy > 2.2) { state.vel.y = clamp(hvy * 1.2, 3.2, 5); jumped = true; }
       if (jumped) { state.grounded = false; jumpCd = 0.5; haptic(h0, 0.5, 40); haptic(h1, 0.5, 40); }
     }
   }
@@ -894,6 +915,7 @@ function update(dt) {
   if (domClock <= 0) { domClock = 0.1; updateDom(); }
 }
 
+window.__gf = { rig: rig, camera: camera, state: state, hands: hands, dbg: dbg, holds: holds, dsk: dsk };
 var last = performance.now();
 renderer.setAnimationLoop(function () {
   var now = performance.now();
